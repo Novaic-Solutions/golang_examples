@@ -1,25 +1,43 @@
 package main
 
-import (
-	"github.com/Novaic-Solutions/golang_examples/client"
-	"github.com/Novaic-Solutions/golang_examples/server"
-)
+import "fmt"
 
+type Message struct {
+	Content string
+}
+
+type User struct {
+	Name string
+}
+
+
+
+var eventRegistry = map[string]func() any{
+	"MESSAGE_CREATE": func() any {
+		return &Message{} // or Message{} for a value
+	},
+	"USER_CREATE": func() any {
+		return &User{}
+	},
+}
+
+func createEvent(eventType string) (any, bool) {
+	ctor, ok := eventRegistry[eventType]
+	if !ok {
+		return nil, false
+	}
+	return ctor(), true
+}
 
 
 func main() {
-	incomingChannel := make(chan client.ResponseData, 10)
-	server := &server.Server{
-		IncomingChannel: incomingChannel,
+	raw, ok := createEvent("MESSAGE_CREATE")
+	if !ok {
+		fmt.Println("unknown event")
+		return
 	}
 
-	c1 := client.NewClient(incomingChannel)
-	c1.Start("1")
-
-	c2 := client.NewClient(incomingChannel)
-	c2.Start("2")
-
-	server.Start()
-
+	msg := raw.(*Message)
+	msg.Content = "Hello!"
+	fmt.Printf("Created: %+v\n", msg)
 }
-

@@ -1,0 +1,34 @@
+package main
+
+import (
+	"crypto/tls"
+	"net/http"
+	//"bytes"
+	"time"
+	"fmt"
+)
+
+func main() {
+
+	//api_key := "PkliW8JLM5TOVCaj6ivDcrkPnX/Hrj+2dxfQ/VGSzRwbctJbGCVCU9HGYzL80AuRueu8X4099ZJQE2Y"
+	api_key := "bPkliW8JLM5TOVCaj6ivDcrkPnX/Hrj+2dxfQ/VGSzRwbctJbGCVCU9HGYzL80AuRueu8X4099ZJQE2Y"
+	//api_secret := "p4MWHPLcZjAG4FrtODPydmtSpqPZrgOberHBiKJadPpEjatIH7L7LlhsRZBHxbxp9+iVsUC64yak7WkY"
+	api_secret := "p4MWHPLcZjAG4FrtODPydmtSpqPZrgOberHBiKJadPpEjatIH7L7LlhsRZBHxbxp9+iVsUC64yak7WkY"
+
+	tlsConf := &tls.Config{InsecureSkipVerify: true}
+	trans := &http.Transport{TLSClientConfig: tlsConf}
+	client := &http.Client{Timeout: time.Duration(30)*time.Second, Transport: trans}
+
+	url := "https://192.168.1.1:666/api/diagnostics/interface/getInterfaceStatistics"
+	req, _ := http.NewRequest("GET", url, nil)
+	//req.Header.Set("Content-Type", "application/json")
+	req.SetBasicAuth(api_key, api_secret)
+
+	resp, err := client.Do(req)
+	if err != nil {
+		fmt.Printf("Error: %s\n", err)
+	}
+
+	fmt.Printf("Status: %s\n", resp.Status)
+
+}
